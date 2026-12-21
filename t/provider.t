@@ -268,7 +268,7 @@ subtest 'fleecing images an interrupted backup left behind' => sub {
     $provider->backup_cleanup(9002, 'qemu', 0, { error => "stopped\n" });
 };
 
-subtest 'a stop from AltaStor' => sub {
+subtest 'a stop from SYS-PROTECT' => sub {
     local $0 = task('vzdump', 9002);
     # The stop file the node helper writes for abr-core: the ID of the run to stop.
     my $stop = sub {
@@ -286,10 +286,10 @@ subtest 'a stop from AltaStor' => sub {
     backup_run('drive-scsi0' => { name => 'vm9002-scsi0', bitmap => 'use' });
     $stop->('run-1');
     eval { $provider->backup_init(9002, 'qemu', 1795468000) };
-    is($@, "the backup was stopped from AltaStor\n", 'a stop before the backup starts fails backup_init');
+    is($@, "the backup was stopped from SYS-PROTECT\n", 'a stop before the backup starts fails backup_init');
     $provider->backup_cleanup(9002, 'qemu', 0, { error => $@ });
     my $result = read_json("$RUN/backup-9002.result.json");
-    is_deeply([$result->{status}, $result->{error}], ['error', 'the backup was stopped from AltaStor'],
+    is_deeply([$result->{status}, $result->{error}], ['error', 'the backup was stopped from SYS-PROTECT'],
               'which the result says');
     unlink("$RUN/backup-9002.stop");
 
@@ -297,9 +297,9 @@ subtest 'a stop from AltaStor' => sub {
     $provider->backup_init(9002, 'qemu', 1795468001);
     $stop->('run-1');
     eval { $provider->backup_vm_query_incremental(9002, { 'drive-scsi0' => $sizes{'drive-scsi0'} }) };
-    is($@, "the backup was stopped from AltaStor\n", 'a stop before the bitmap query fails it');
+    is($@, "the backup was stopped from SYS-PROTECT\n", 'a stop before the bitmap query fails it');
     eval { $provider->backup_vm(9002, "bios: ovmf\n", { 'drive-scsi0' => $volumes{'drive-scsi0'} }, {}) };
-    is($@, "the backup was stopped from AltaStor\n", 'a stop during the guest freeze fails backup_vm');
+    is($@, "the backup was stopped from SYS-PROTECT\n", 'a stop during the guest freeze fails backup_vm');
     $provider->backup_cleanup(9002, 'qemu', 0, { error => $@ });
     unlink("$RUN/backup-9002.stop");
 
@@ -315,7 +315,7 @@ subtest 'a stop from AltaStor' => sub {
     my $start = time();
     eval { $provider->backup_vm(9002, "bios: ovmf\n", { 'drive-scsi0' => $volumes{'drive-scsi0'} }, {}) };
     waitpid($writer, 0);
-    is($@, "the backup was stopped from AltaStor\n", 'a stop while the tool runs fails backup_vm');
+    is($@, "the backup was stopped from SYS-PROTECT\n", 'a stop while the tool runs fails backup_vm');
     ok(time() - $start < 10, 'which stops the tool rather than waiting for it');
     is(read_json("$RUN/backup-9002.result.json")->{disks}->{'drive-scsi0'}->{error},
        'stopped, since the backup was stopped', 'the disk says why it stopped');
@@ -323,15 +323,15 @@ subtest 'a stop from AltaStor' => sub {
     unlink("$RUN/backup-9002.stop");
 };
 
-subtest 'backups AltaStor did not start' => sub {
+subtest 'backups SYS-PROTECT did not start' => sub {
     local $0 = task('vzdump', 9003);
     eval { $provider->backup_init(9003, 'qemu', 1795467995) };
-    like($@, qr/no run file for VM 9003: start backups of this storage from AltaStor/, 'no run file');
+    like($@, qr/no run file for VM 9003: start backups of this storage from SYS-PROTECT/, 'no run file');
 
     backup_run('drive-scsi0' => { name => 'vm9002-scsi0', bitmap => 'use' });
     local $0 = task('vzdump', '');
     eval { $provider->backup_init(9002, 'qemu', 1795467995) };
-    like($@, qr/this task backs up '', but AltaStor starts one task per VM/, 'a task for all VMs');
+    like($@, qr/this task backs up '', but SYS-PROTECT starts one task per VM/, 'a task for all VMs');
     eval { $provider->backup_init(9002, 'lxc', 1795467995) };
     like($@, qr/VMs only/, 'a container');
 };
@@ -476,7 +476,7 @@ subtest 'nbdkit that does not end after a disk is killed' => sub {
     $provider->restore_vm_cleanup($volname);
 };
 
-subtest 'restores AltaStor did not start' => sub {
+subtest 'restores SYS-PROTECT did not start' => sub {
     local $0 = task('qmrestore', 9011);
     restore_run('drive-scsi0' => { size => 5368709120, chain => ['vm9002-scsi0-full'] });
     eval { $provider->archive_get_guest_config($volname) };

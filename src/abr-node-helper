@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: Apache-2.0
 # Copyright © 2026 Norvitex OÜ (AltaStor.com)
 #
-# abr-node-helper: the only command AltaStor's SSH key runs on a Proxmox VE node.
+# abr-node-helper: the only command SYS-PROTECT's SSH key runs on a Proxmox VE node.
 #
 # abr-core puts its key into root's authorized_keys, which PVE shares across the cluster, as
 #

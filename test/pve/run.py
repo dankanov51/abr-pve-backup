@@ -27,7 +27,7 @@ from testvm import prepare_image  # noqa: E402
 
 def main():
     here = os.path.dirname(os.path.abspath(__file__))
-    parser = argparse.ArgumentParser(description="End-to-end tests of AltaStor for Proxmox VE")
+    parser = argparse.ArgumentParser(description="End-to-end tests of SYS-PROTECT for Proxmox VE")
     parser.add_argument("names", nargs="*", help="cases or tags to run; all runs every case")
     parser.add_argument("--config", default=os.environ.get("ABR_M5_CONFIG", os.path.join(here, "lab.json")))
     parser.add_argument("--list", action="store_true", help="list the cases")

@@ -3,7 +3,7 @@
 
 package PVE::Storage::Custom::AbrPlugin;
 
-# The "abr" storage: a backup storage whose restore points live in AltaStor, not on the node. It has no properties of
+# The "abr" storage: a backup storage whose restore points live in SYS-PROTECT, not on the node. It has no properties of
 # its own; each backup and restore gets its repository from the run file abr-core writes for the task.
 #
 # PVE lists no restore points on it, removes none and prunes none: abr-core keeps the catalog and the retention, and
@@ -55,7 +55,7 @@ sub parse_volname {
     my ($class, $volname) = @_;
 
     return ('backup', $1, $2) if $volname =~ m!^backup/(([1-9][0-9]{2,8})/qemu-[0-9]{1,12})$!;
-    die "unable to parse AltaStor volume name '$volname'\n";
+    die "unable to parse SYS-PROTECT volume name '$volname'\n";
 }
 
 # Nothing of a restore point is on the node; restores read it through the provider.
@@ -63,14 +63,14 @@ sub path {
     my ($class, $scfg, $volname) = @_;
 
     $class->parse_volname($volname);
-    die "AltaStor restore point '$volname' has no path on the node; restores read it through the provider\n";
+    die "SYS-PROTECT restore point '$volname' has no path on the node; restores read it through the provider\n";
 }
 
 sub volume_size_info {
     my ($class, $scfg, $storeid, $volname) = @_;
 
     $class->parse_volname($volname);
-    die "AltaStor restore point '$volname' has no size on the node; AltaStor keeps its disk sizes\n";
+    die "SYS-PROTECT restore point '$volname' has no size on the node; SYS-PROTECT keeps its disk sizes\n";
 }
 
 # Always active, with no usage to report: the repository is reached per task.
@@ -93,7 +93,7 @@ sub check_connection {
 sub activate_volume {
     my ($class, $storeid, $scfg, $volname, $snapname) = @_;
 
-    die "AltaStor restore points have no snapshots\n" if $snapname;
+    die "SYS-PROTECT restore points have no snapshots\n" if $snapname;
     return 1;
 }
 
@@ -113,13 +113,13 @@ sub list_images {
 sub free_image {
     my ($class, $storeid, $scfg, $volname) = @_;
 
-    die "AltaStor restore points are removed by AltaStor, not by PVE\n";
+    die "SYS-PROTECT restore points are removed by SYS-PROTECT, not by PVE\n";
 }
 
 sub prune_backups {
     my ($class, $scfg, $storeid, $keep, $vmid, $type, $dryrun, $logfunc) = @_;
 
-    $logfunc->('info', 'retention of AltaStor restore points is managed by AltaStor; nothing pruned') if $logfunc;
+    $logfunc->('info', 'retention of SYS-PROTECT restore points is managed by SYS-PROTECT; nothing pruned') if $logfunc;
     return [];
 }
 
@@ -128,35 +128,35 @@ sub get_volume_attribute {
 }
 
 sub update_volume_attribute {
-    die "AltaStor restore points have no notes or protection in PVE; AltaStor keeps them\n";
+    die "SYS-PROTECT restore points have no notes or protection in PVE; SYS-PROTECT keeps them\n";
 }
 
 sub create_base {
-    die "the AltaStor storage holds no images\n";
+    die "the SYS-PROTECT storage holds no images\n";
 }
 
 sub clone_image {
-    die "the AltaStor storage holds no images\n";
+    die "the SYS-PROTECT storage holds no images\n";
 }
 
 sub alloc_image {
-    die "the AltaStor storage holds no images\n";
+    die "the SYS-PROTECT storage holds no images\n";
 }
 
 sub volume_resize {
-    die "the AltaStor storage holds no images\n";
+    die "the SYS-PROTECT storage holds no images\n";
 }
 
 sub volume_snapshot {
-    die "AltaStor restore points have no snapshots\n";
+    die "SYS-PROTECT restore points have no snapshots\n";
 }
 
 sub volume_snapshot_rollback {
-    die "AltaStor restore points have no snapshots\n";
+    die "SYS-PROTECT restore points have no snapshots\n";
 }
 
 sub volume_snapshot_delete {
-    die "AltaStor restore points have no snapshots\n";
+    die "SYS-PROTECT restore points have no snapshots\n";
 }
 
 sub volume_has_feature {

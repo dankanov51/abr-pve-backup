@@ -4,6 +4,12 @@ All notable changes to `abr-pve-backup` are recorded here.
 
 ## Unreleased
 
+### Changed
+
+- The product is named SYS-PROTECT in the task log, the error messages and
+  the package description. The package, the storage and the token keep their
+  names.
+
 ### Added
 
 - Each backup server has a storage of its own, `abr-<id>`, since PVE keeps

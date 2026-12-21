@@ -3,7 +3,7 @@
 
 package PVE::BackupProvider::Plugin::Abr;
 
-# The AltaStor backup provider. PVE calls it for backups and restores on an "abr" storage, and it takes its
+# The SYS-PROTECT backup provider. PVE calls it for backups and restores on an "abr" storage, and it takes its
 # instructions from the run file abr-core wrote for the task:
 #
 # - a backup runs abr-nbd-tool for each disk PVE exports over NBD, several disks at a time;
@@ -96,7 +96,7 @@ sub info {
 }
 
 sub provider_name {
-    return 'AltaStor';
+    return 'SYS-PROTECT';
 }
 
 sub describe_repository {
@@ -120,7 +120,7 @@ sub check_binaries {
         run_command(['nbdkit', PVE::BackupProvider::Plugin::Abr::Command::nbdkit_plugin(), '--version'], timeout => 30,
             outfunc => sub { $plugin = $1 if $_[0] =~ m/^abr (\S+)$/ }, errfunc => sub {});
     };
-    die "the AltaStor binaries do not run: $@" if $@;
+    die "the SYS-PROTECT binaries do not run: $@" if $@;
     die "abr-nbd-tool " . ($tool // '?') . " and nbdkit-abr-plugin " . ($plugin // '?')
         . " are from different builds; reinstall abr-pve-backup\n" if !defined($tool) || ($plugin // '') ne $tool;
     return $tool;
@@ -140,7 +140,7 @@ sub stop_requested {
     my $run_id = <$fh> // '';
     close($fh);
     chomp($run_id);
-    return $run_id eq $state->{run}->{run_id} ? 'the backup was stopped from AltaStor' : undef;
+    return $run_id eq $state->{run}->{run_id} ? 'the backup was stopped from SYS-PROTECT' : undef;
 }
 
 sub check_stop {
@@ -161,11 +161,11 @@ sub job_cleanup {
 sub backup_get_mechanism {
     my ($self, $vmid, $vmtype) = @_;
 
-    die "AltaStor backs up VMs only\n" if $vmtype ne 'qemu';
+    die "SYS-PROTECT backs up VMs only\n" if $vmtype ne 'qemu';
     return 'nbd';
 }
 
-# A backup needs a run file for this VM, meant for this task: AltaStor starts one vzdump task per VM, and a backup
+# A backup needs a run file for this VM, meant for this task: SYS-PROTECT starts one vzdump task per VM, and a backup
 # started anywhere else is refused.
 # The name of a run's files: a storage other than the shared "abr" adds its own, so that the runs of backup servers
 # with storages of their own never meet on a node.
@@ -179,17 +179,17 @@ sub run_name {
 sub backup_init {
     my ($self, $vmid, $vmtype, $start_time) = @_;
 
-    die "AltaStor backs up VMs only\n" if $vmtype ne 'qemu';
+    die "SYS-PROTECT backs up VMs only\n" if $vmtype ne 'qemu';
     $vmid = pve_value(vmid => $vmid);
     $start_time = pve_value(start_time => $start_time);
 
     my $base = "$RUN_DIR/" . $self->run_name('backup', $vmid);
     my $file = "$base.json";
     my $run = load_run($file, 'backup', $self->{storeid})
-        // die "no run file for VM $vmid: start backups of this storage from AltaStor\n";
+        // die "no run file for VM $vmid: start backups of this storage from SYS-PROTECT\n";
     my $task = $run->{task};
     die "run file $file is for VM $run->{vmid}\n" if $run->{vmid} ne $vmid;
-    die "this task backs up '$task->{id}', but AltaStor starts one task per VM\n"
+    die "this task backs up '$task->{id}', but SYS-PROTECT starts one task per VM\n"
         if $task->{type} ne 'vzdump' || $task->{id} ne $vmid;
     my $version = $self->check_binaries();
 
@@ -259,7 +259,7 @@ sub backup_vm_query_incremental {
     for my $key (sort keys %$volumes) {
         my $device = pve_value(device => $key);
         my $disk = $run->{disks}->{$device}
-            or die "disk $device is not in the run file: the VM changed after AltaStor prepared the backup\n";
+            or die "disk $device is not in the run file: the VM changed after SYS-PROTECT prepared the backup\n";
         my $size = pve_value(size => $volumes->{$key}->{size});
         my $mode = $disk->{bitmap};
         if ($mode eq 'use' && defined($disk->{size}) && $disk->{size} != $size) {
@@ -426,11 +426,11 @@ sub backup_vm {
 }
 
 sub backup_container_prepare {
-    die "AltaStor backs up VMs only\n";
+    die "SYS-PROTECT backs up VMs only\n";
 }
 
 sub backup_container {
-    die "AltaStor backs up VMs only\n";
+    die "SYS-PROTECT backs up VMs only\n";
 }
 
 # Records the outcome and deletes the run file, whose secrets are not needed any more.
@@ -481,7 +481,7 @@ sub restore_state {
     my $base = "$RUN_DIR/" . $self->run_name('restore', $vmid, $ctime);
     my $file = "$base.json";
     my $run = load_run($file, 'restore', $self->{storeid})
-        // die "no restore file for $volname: AltaStor restore points are restored from AltaStor\n";
+        // die "no restore file for $volname: SYS-PROTECT restore points are restored from SYS-PROTECT\n";
     my $task = $run->{task};
     die "restore file $file is for $run->{archive}\n" if $run->{archive} ne "backup/$name";
     die "this task restores to VM '$task->{id}', the restore file to VM $run->{target_vmid}\n"
@@ -725,11 +725,11 @@ sub restore_vm_cleanup {
 }
 
 sub restore_container_init {
-    die "AltaStor restores VMs only\n";
+    die "SYS-PROTECT restores VMs only\n";
 }
 
 sub restore_container_cleanup {
-    die "AltaStor restores VMs only\n";
+    die "SYS-PROTECT restores VMs only\n";
 }
 
 1;
