@@ -3,7 +3,7 @@
 
 package PVE::BackupProvider::Plugin::Abr::Leftovers;
 
-# What a vzdump task of an AltaStor backup leaves on its VM when it ends without its own clean-up, as when it is
+# What a vzdump task of a SYS-PROTECT backup leaves on its VM when it ends without its own clean-up, as when it is
 # killed, and the repair of it.
 #
 # vzdump undoes its work in its error path: it tears down the snapshot access and the NBD server it set up in QEMU,

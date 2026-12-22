@@ -321,7 +321,7 @@ def backup_refused_in_pve(lab):
         node = vm.node
         rc, out, err = node.run(f"vzdump {vm.vmid} --storage abr --mode snapshot --remove 0", check=False,
                                 timeout=600)
-        if rc == 0 or "from AltaStor" not in out + err:
+        if rc == 0 or "from SYS-PROTECT" not in out + err:
             raise CheckFailed(f"vzdump to the abr storage from the shell was not refused: {(out + err)[-300:]}")
         target = free_vmid(lab)
         try:
@@ -331,7 +331,7 @@ def backup_refused_in_pve(lab):
             # PVE keeps what a failed restore of an external archive made, here an empty VM config.
             if lab.vm(target):
                 node.run(f"qm destroy {target} --purge 1 --skiplock 1", check=False)
-        if rc == 0 or "from AltaStor" not in out + err:
+        if rc == 0 or "from SYS-PROTECT" not in out + err:
             raise CheckFailed(f"qmrestore from the abr storage was not refused: {(out + err)[-300:]}")
         lab.log("  vzdump and qmrestore on the abr storage from the shell were refused")
         node.run(f"qm unlock {vm.vmid}", check=False)

@@ -3,7 +3,7 @@
 # Copyright © 2026 Norvitex OÜ (AltaStor.com)
 #
 # The "abr" storage: what PVE learns about it, the restore point names it takes, and that it lists, removes and prunes
-# nothing, since AltaStor keeps the restore points.
+# nothing, since SYS-PROTECT keeps the restore points.
 
 use strict;
 use warnings;
@@ -40,7 +40,7 @@ subtest 'restore point names' => sub {
     for my $volname ('backup/9002/qemu-', 'backup/99/qemu-1795467995', 'backup/9002/lxc-1795467995',
                      'backup/9002/qemu-1795467995/x', '9002/vm-9002-disk-0', 'backup/../qemu-1') {
         eval { $plugin->parse_volname($volname) };
-        like($@, qr/unable to parse AltaStor volume name/, "refused: $volname");
+        like($@, qr/unable to parse SYS-PROTECT volume name/, "refused: $volname");
     }
 };
 
@@ -52,13 +52,13 @@ subtest 'nothing of a restore point is on the node' => sub {
     is_deeply($plugin->list_volumes('abr', {}, undef, ['backup']), [], 'no restore points listed');
 };
 
-subtest 'AltaStor keeps the restore points' => sub {
+subtest 'SYS-PROTECT keeps the restore points' => sub {
     eval { $plugin->free_image('abr', {}, 'backup/9002/qemu-1795467995') };
-    like($@, qr/removed by AltaStor/, 'not removed');
+    like($@, qr/removed by SYS-PROTECT/, 'not removed');
     my @logged;
     is_deeply($plugin->prune_backups({}, 'abr', { 'keep-last' => 1 }, 9002, 'qemu', 0, sub { push @logged, $_[1] }), [],
               'nothing pruned');
-    like($logged[0], qr/managed by AltaStor/, 'and the task log says why');
+    like($logged[0], qr/managed by SYS-PROTECT/, 'and the task log says why');
     eval { $plugin->update_volume_attribute({}, 'abr', 'backup/9002/qemu-1795467995', 'protected', 1) };
     like($@, qr/no notes or protection/, 'no protection flag');
     eval { $plugin->alloc_image('abr', {}, 9002, 'raw', undef, 1024) };

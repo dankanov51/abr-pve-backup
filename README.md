@@ -1,6 +1,6 @@
 # abr-pve-backup
 
-The AltaStor backup provider for Proxmox VE 9: a storage plugin and a backup
+The SYS-PROTECT backup provider for Proxmox VE 9: a storage plugin and a backup
 provider for PVE's Backup Provider API, and the package that installs them on
 every node of a cluster together with the binaries they run.
 
@@ -27,7 +27,7 @@ by PVE backup jobs fail.
 ```
 src/PVE/Storage/Custom/AbrPlugin.pm
                   the storage, type "abr": names restore points and hands tasks to the provider, and lists,
-                  removes and prunes nothing, since AltaStor keeps the restore points
+                  removes and prunes nothing, since SYS-PROTECT keeps the restore points
 src/PVE/BackupProvider/Plugin/Abr.pm
                   the provider: the methods PVE calls for backups and restores
 src/PVE/BackupProvider/Plugin/Abr/
@@ -91,7 +91,7 @@ without the package warns "unsupported type 'abr'" on every command: the warning
 limiting the storage to some nodes would not silence it. An upgrade leaves the storage alone, and a failure never stops
 the removal; the prerm then gives `pvesm remove <name>`, which removes a storage by hand. A purge also removes the logs
 in `/var/log/abr`, where the logs of restores older than 30 days go anyway, with systemd's daily clean-up of temporary
-files. To remove AltaStor from a cluster, remove the package from every node; what else stays on the
+files. To remove SYS-PROTECT from a cluster, remove the package from every node; what else stays on the
 cluster, and how to remove it, is in abr-core's `doc/ProxmoxBackup.md`.
 
 The binaries load OpenSSL, curl and zlib from Debian, so their security fixes reach the nodes with Debian's updates;

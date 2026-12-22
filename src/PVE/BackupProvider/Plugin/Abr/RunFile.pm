@@ -289,7 +289,7 @@ sub load_run {
         $run->{firewall_config} = value($data, 'firewall_config', 'config', 1);
     }
 
-    my $task = current_task() or die "AltaStor runs start only as PVE tasks\n";
+    my $task = current_task() or die "SYS-PROTECT runs start only as PVE tasks\n";
     die "run file $file expired at $run->{expires}\n" if epoch($run->{expires}) < time();
     die "run file $file is for tasks of $run->{task_user}, this task runs as $task->{user}\n"
         if $task->{user} ne $run->{task_user};
@@ -317,7 +317,7 @@ sub fetch_secrets {
     return $cached if $cached && $cached->{pid} == $$;
     (my $path = $file) =~ s/\.json$/.secrets/;
     my $socket = IO::Socket::UNIX->new(Type => SOCK_STREAM, Peer => $path)
-        or die "the secrets of run $run_id are not on offer: AltaStor hands them over only to the task it starts\n";
+        or die "the secrets of run $run_id are not on offer: SYS-PROTECT hands them over only to the task it starts\n";
     $socket->autoflush(1);
     print {$socket} "$run_id\n";
     my $reply = '';
